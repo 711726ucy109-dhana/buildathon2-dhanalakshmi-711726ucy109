@@ -1,0 +1,205 @@
+# Session 1 · Streamlit: BMI Calculator
+
+> 🖥️ **Slides:** [Streamlit slides](../docs/slides/streamlit-slides.html) (on the website: press → to step through the code line by line, **F** for fullscreen)
+> **Your file:** `session1/bmi.py` · **Fell behind?** Copy the step you missed, or the full code at the end, and catch up.
+> 🤖 **Tell your AI tutor:** `Session 1 started` (at the start) and `Session 1 done` (at the end).
+
+**You'll learn:** how to run a Streamlit app, inputs, a button, `if / elif`, layout with columns, and the big idea: **the script reruns on every click**.
+
+---
+
+## Step 1: Hello, Streamlit
+
+Create the folder `session1` and the file `session1/bmi.py`:
+
+```python
+import streamlit as st
+
+st.title("💪 BMI Calculator")
+st.write("Find out your Body Mass Index in seconds.")
+```
+
+```powershell
+# Go into the session1 folder (from the main repo folder)
+cd session1
+
+# Start the app. It opens in the browser at http://localhost:8501 (Ctrl+C to stop)
+streamlit run bmi.py
+```
+
+**What it means:**
+- `import streamlit as st`: load Streamlit, with the short nickname `st`.
+- `st.title(...)`: a big heading. `st.write(...)`: normal text, like `print` but on the web page.
+- **Save** the file and the page updates (click **Rerun**, or tick **Always rerun** at the top-right). First time, if it asks for an email, just press Enter.
+
+---
+
+## Step 2: Inputs
+
+Add **below** the previous lines:
+
+```python
+name = st.text_input("Your name")
+col1, col2 = st.columns(2)
+height_cm = col1.number_input("Height (cm)", min_value=100, max_value=250, value=170)
+weight_kg = col2.number_input("Weight (kg)", min_value=20, max_value=200, value=65)
+```
+
+**What it means:**
+- Each input **returns** what the user typed, like `input()`. It's stored in the variable on the left.
+- `st.columns(2)` makes 2 columns side by side. `col1.` and `col2.` put things in each.
+- `min_value`, `max_value` and `value` set the allowed range and the starting number.
+
+---
+
+## Step 3: Button + formula
+
+```python
+if st.button("Calculate my BMI"):
+    bmi = weight_kg / (height_cm / 100) ** 2
+    st.write(f"{name}, your BMI is {bmi:.1f}")
+```
+
+**What it means:**
+- `st.button` is `True` **only right after a click**, so the indented lines run only then.
+- BMI = weight ÷ (height in metres)². `/ 100` turns cm into m, and `** 2` means squared.
+- An **f-string** (`f"..."`) puts variables inside `{ }`. `:.1f` means 1 decimal place.
+- ⚠️ `"Your BMI is " + bmi` gives a **TypeError**: you can't add text and a number. Use an f-string.
+
+---
+
+## Step 4: Categories with if / elif
+
+**Replace** the `st.write(...)` line inside the button with:
+
+```python
+    if bmi < 18.5:
+        category, tip = "Underweight", "Add healthy calories: nuts, milk, eggs."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
+    elif bmi < 25:
+        category, tip = "Normal", "Great! Keep up the activity and balanced food."
+        st.success(f"{name}, your BMI is {bmi:.1f}: {category}")
+        st.balloons()
+    elif bmi < 30:
+        category, tip = "Overweight", "Try a 30-minute walk every day."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
+    else:
+        category, tip = "Obese", "Talk to a doctor about a healthy plan."
+        st.error(f"{name}, your BMI is {bmi:.1f}: {category}")
+```
+
+**What it means:**
+- Python checks the conditions **top to bottom** and runs only the **first** one that's true.
+- `category, tip = "A", "B"` fills two variables in one line.
+- `st.success` = green, `st.warning` = yellow, `st.error` = red, `st.info` = blue.
+
+---
+
+## Step 5: Metrics + tip
+
+Still **inside** the button's `if` (4 spaces in):
+
+```python
+    m1, m2 = st.columns(2)
+    m1.metric("BMI", f"{bmi:.1f}")
+    m2.metric("Category", category)
+    st.info(f"💡 Tip: {tip}")
+```
+
+**What it means:** `metric` shows a big number with a small label, like a dashboard. If you get `NameError: bmi is not defined`, your indentation is wrong: these lines must be inside the `if`.
+
+---
+
+## The big idea: Streamlit reruns your whole file 🐟
+
+```python
+if "count" not in st.session_state:
+    st.session_state.count = 0
+if st.button("Add 1"):
+    st.session_state.count += 1
+st.write("Count:", st.session_state.count)
+```
+
+- Every click runs your **whole file again from the top**. A normal `count = 0` would reset every time.
+- `st.session_state` is Streamlit's **memory**. What you put there survives the reruns.
+- You'll need this for quizzes, games and lists in your project.
+
+---
+
+## 🎨 Make it yours (pick one)
+1. A **sidebar** with a table of BMI ranges (see the full code below).
+2. An **age** `st.slider`, with a special message for under-18s.
+3. Your own emoji, title and tips, plus `st.image("https://...")`.
+4. ⭐ A **water goal**: "Drink about {weight_kg * 0.033:.1f} litres of water a day."
+
+<details>
+<summary><b>Show the full code at the end of the session</b></summary>
+
+```python
+import streamlit as st
+
+st.set_page_config(page_title="BMI Calculator", page_icon="💪")
+
+st.title("💪 BMI Calculator")
+st.write("Find out your Body Mass Index in seconds.")
+
+name = st.text_input("Your name")
+col1, col2 = st.columns(2)
+height_cm = col1.number_input("Height (cm)", min_value=100, max_value=250, value=170)
+weight_kg = col2.number_input("Weight (kg)", min_value=20, max_value=200, value=65)
+
+if st.button("Calculate my BMI"):
+    bmi = weight_kg / (height_cm / 100) ** 2
+
+    if bmi < 18.5:
+        category, tip = "Underweight", "Add healthy calories: nuts, milk, eggs."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
+    elif bmi < 25:
+        category, tip = "Normal", "Great! Keep up the activity and balanced food."
+        st.success(f"{name}, your BMI is {bmi:.1f}: {category}")
+        st.balloons()
+    elif bmi < 30:
+        category, tip = "Overweight", "Try a 30-minute walk every day."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
+    else:
+        category, tip = "Obese", "Talk to a doctor about a healthy plan."
+        st.error(f"{name}, your BMI is {bmi:.1f}: {category}")
+
+    m1, m2 = st.columns(2)
+    m1.metric("BMI", f"{bmi:.1f}")
+    m2.metric("Category", category)
+    st.info(f"💡 Tip: {tip}")
+
+with st.sidebar:
+    st.header("BMI ranges")
+    st.table({"Category": ["Underweight", "Normal", "Overweight", "Obese"],
+              "BMI": ["< 18.5", "18.5 – 24.9", "25 – 29.9", "30+"]})
+```
+
+</details>
+
+---
+
+## 🔴 Errors you might see
+
+| You see | It means | Fix |
+|---|---|---|
+| `streamlit` is not recognized | The venv isn't active | Look for `(.venv)`, or run `python -m streamlit run bmi.py` |
+| `TypeError: can only concatenate str` | Text + number | Use an f-string: `f"BMI {bmi}"` |
+| `NameError: … is not defined` | A typo, or used before it was created | Check spelling and indentation |
+| `StreamlitDuplicateElementId` | Two widgets with the same label | Change a label, or add `key="something"` |
+
+---
+
+## 📤 Push your session
+
+Stop the app (`Ctrl+C`). These commands work from any folder inside your repo:
+
+```powershell
+# Add, save and upload your session code
+git add -A
+git commit -m "Session 1: BMI calculator"
+git push
+```
+
+**Practice ⭐ (optional, bonus points):** exercises S1–S3 in [03-PRACTICE.md](../03-PRACTICE.md), after this session if you have time, or after the Buildathon. They go in `practice/`, not in your session folder.
